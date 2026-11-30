@@ -1,0 +1,18 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: vitasdk/vitasdk:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build kernel plugin (.skprx)
+        run: cmake -S kernel -B kernel/build && cmake --build kernel/build
+      - name: Build user plugin (.suprx)
+        run: cmake -S user -B user/build && cmake --build user/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: camplug
+          path: |
+            kernel/build/*.skprx
+            user/build/*.suprx
